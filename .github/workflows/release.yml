@@ -1,0 +1,33 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm test
+      # The tag, manifest.json and updates.json must agree, or auto-update breaks.
+      - name: Check versions
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          test "$(jq -r .version manifest.json)" = "$version"
+          jq -e --arg v "$version" --arg repo "$GITHUB_REPOSITORY" \
+            '.addons[].updates[] | select(.version == $v and .update_link == "https://github.com/\($repo)/releases/download/v\($v)/zotero-doi-manager-\($v).xpi")' \
+            updates.json
+      - run: npm run xpi
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.xpi --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "$GITHUB_REF_NAME" --notes-file RELEASE_NOTES.md

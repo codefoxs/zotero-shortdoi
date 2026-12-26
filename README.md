@@ -2,13 +2,22 @@
 
 This is an add-on for Zotero, a research source management tool. The add-on can auto-fetch DOI names for journal articles using the CrossRef API, as well as look up shortDOI names using http://shortdoi.org. The add-on additionally verifies that stored DOIs are valid and marks invalid DOIs.
 
-Please report any bugs, questions, or feature requests on the Zotero forums.
+Please report bugs in this fork through its GitHub repository, not to the original authors.
 
 Code for this extension is based in part [Zotero Google Scholar Citations](https://github.com/beloglazov/zotero-scholar-citations) by Anton Beloglazov.
 
+### Acknowledgements
+
+This repository is a fork that keeps the plugin working on Zotero 11. It builds entirely on the work of two authors, with many thanks to both:
+
+- **Brenton M. Wiernik**, original author: [bwiernik/zotero-shortdoi](https://github.com/bwiernik/zotero-shortdoi)
+- **Julius Bairaktaris**, who added Zotero 8–10 support and modernized the code: [JuliusBairaktaris/zotero-shortdoi](https://github.com/JuliusBairaktaris/zotero-shortdoi)
+
+本仓库在两位作者的工作基础上适配 Zotero 11。感谢原作者 Brenton M. Wiernik 创建本插件，感谢上一位修改者 Julius Bairaktaris 适配 Zotero 8–10 并重构代码。
+
 ### Compatibility
 
-Requires Zotero 10.
+Requires Zotero 11. For Zotero 10, use [v1.7.0](https://github.com/JuliusBairaktaris/zotero-shortdoi/releases/tag/v1.7.0) by Julius Bairaktaris.
 
 ### Plugin Functions
 
@@ -49,16 +58,24 @@ still processed.
 
 ### How to Install
 
-- Download the `.xpi` file for the [latest release](https://github.com/bwiernik/zotero-shortdoi/releases/latest).
+- Download the `.xpi` file for the [latest release](https://github.com/codefoxs/zotero-shortdoi/releases/latest).
   - If you are using Firefox, be sure to right-click on the file link and choose Save Link As…
 - In Zotero, open the Tools → Add-Ons… menu
 - Drag the downloaded `.xpi` file to the Add-Ons popup window.
   - Alternatively, click on the Gear ⚙ button in Add-Ons popup window, choose Install Add-On from File…, and select the downloaded `.xpi` file.
 
+### Releasing
+
+1. Update the version in `manifest.json`, `package.json`, `package-lock.json` and `updates.json`, and rewrite `RELEASE_NOTES.md`.
+2. Commit, then tag and push: `git tag v1.7.1 && git push origin master v1.7.1`.
+
+GitHub Actions runs the tests, builds the `.xpi` and publishes the release.
+
 ### Authors
 
 - Brenton M. Wiernik (original author)
-- Julius Bairaktaris
+- Julius Bairaktaris (Zotero 8–10 support and modernization)
+- CodeFox (Zotero 11 support)
 
 ### License
 

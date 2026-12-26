@@ -1,4 +1,4 @@
-// Zotero 10 bootstrap: Zotero, Services, Cc, Ci are available in this scope,
+// Zotero 11 bootstrap: Zotero, Services, Cc, Ci are available in this scope,
 // as are the globals defined by the subscripts loaded in startup().
 
 const PLUGIN_ID = "zoteroshortdoi@wiernik.org";
@@ -15,6 +15,14 @@ var menuIDs = [];
 
 const autoretrieve = () => Zotero.Prefs.get(AUTORETRIEVE_PREF, true);
 
+// Zotero 11 (Firefox 153) will stop allowing plain loadSubScript() on XPI URLs.
+function loadScript(url, target = globalThis) {
+  Services.scriptloader.loadSubScriptWithOptions(url, {
+    target,
+    allowUnsafeURL: true,
+  });
+}
+
 async function startup({ rootURI }) {
   await Zotero.initializationPromise;
 
@@ -26,8 +34,8 @@ async function startup({ rootURI }) {
       ["locale", "zoteroshortdoi", "de", "locale/de/"],
     ]);
 
-  Services.scriptloader.loadSubScript(`${rootURI}lib/doi-service.js`);
-  Services.scriptloader.loadSubScript(`${rootURI}lib/doi-updater.js`);
+  loadScript(`${rootURI}lib/doi-service.js`);
+  loadScript(`${rootURI}lib/doi-updater.js`);
 
   setDefaultPrefs(rootURI);
   Zotero.PreferencePanes.register({
@@ -74,11 +82,6 @@ function onNotify(event, type, ids) {
   DoiUpdater.updateItems(Zotero.Items.get(ids), operation);
 }
 
-function runOnSelection(operation) {
-  const pane = Zotero.getActiveZoteroPane();
-  if (pane) DoiUpdater.updateItems(pane.getSelectedItems(), operation);
-}
-
 function registerMenus() {
   menuIDs = [
     Zotero.MenuManager.registerMenu({
@@ -89,13 +92,13 @@ function registerMenus() {
         menuType: "submenu",
         l10nID: "zoteroshortdoi-menu-manage",
         onShowing: (_event, context) => {
-          const items = Zotero.getActiveZoteroPane()?.getSelectedItems() ?? [];
-          context.setVisible(items.some((item) => item.isRegularItem?.()));
+          context.setVisible((context.items ?? []).some((item) => item.isRegularItem?.()));
         },
         menus: OPERATIONS.map((operation) => ({
           menuType: "menuitem",
           l10nID: `zoteroshortdoi-menu-${operation}`,
-          onCommand: () => runOnSelection(operation),
+          onCommand: (_event, context) =>
+            DoiUpdater.updateItems(context.items ?? [], operation),
         })),
       }],
     }),
@@ -125,7 +128,7 @@ function registerMenus() {
 
 function setDefaultPrefs(rootURI) {
   const branch = Services.prefs.getDefaultBranch("");
-  Services.scriptloader.loadSubScript(`${rootURI}prefs.js`, {
+  loadScript(`${rootURI}prefs.js`, {
     // ponytail: every pref in prefs.js is a string; add type dispatch here if
     // a boolean or integer pref is ever introduced.
     pref: (key, value) => branch.setStringPref(key, value),

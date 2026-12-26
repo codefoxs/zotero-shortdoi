@@ -1,11 +1,12 @@
 {
   "name": "zotero-doi-manager",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "Zotero plugin for fetching and validating DOI and shortDOI names.",
   "private": true,
   "contributors": [
     "Brenton M. Wiernik",
-    "Julius Bairaktaris"
+    "Julius Bairaktaris",
+    "CodeFox"
   ],
   "type": "module",
   "scripts": {
